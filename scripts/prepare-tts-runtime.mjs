@@ -11,14 +11,18 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SPACE = 'https://huggingface.co/spaces/Fraunhofer-IEM/designed-voices-tts';
 const BASE = `${SPACE}/resolve/main`;
 
+// Manifest URLs are resolved by the worker (`new URL(url, location.href)`
+// and dynamic `import(url)`), so keep them relative to the worker file.
+// That makes project-site hosting such as GitHub Pages /<repo>/ work.
+const LOCAL_PREFIX = '../tts-runtime/';
 const GLUE = new Map([
-  ['/assets/ort/ort.wasm.min.mjs', '/tts-runtime/ort.wasm.min.mjs'],
-  ['/assets/phony/phony_wasm.js', '/tts-runtime/phony_wasm.js'],
-  ['/assets/phony-kale/phony_wasm.js', '/tts-runtime/phony-kale_wasm.js'],
-  ['/assets/phony-voca64/phony_wasm.js', '/tts-runtime/phony-voca64_wasm.js'],
-  ['/assets/nrmlz/nrmlz_wasm.js', '/tts-runtime/nrmlz_wasm.js'],
-  ['/assets/prosody-de/nrmlz_prosody.js', '/tts-runtime/prosody_wasm.js'],
-  ['/english.js', '/tts-runtime/english.js'],
+  ['/assets/ort/ort.wasm.min.mjs', `${LOCAL_PREFIX}ort.wasm.min.mjs`],
+  ['/assets/phony/phony_wasm.js', `${LOCAL_PREFIX}phony_wasm.js`],
+  ['/assets/phony-kale/phony_wasm.js', `${LOCAL_PREFIX}phony-kale_wasm.js`],
+  ['/assets/phony-voca64/phony_wasm.js', `${LOCAL_PREFIX}phony-voca64_wasm.js`],
+  ['/assets/nrmlz/nrmlz_wasm.js', `${LOCAL_PREFIX}nrmlz_wasm.js`],
+  ['/assets/prosody-de/nrmlz_prosody.js', `${LOCAL_PREFIX}prosody_wasm.js`],
+  ['/english.js', `${LOCAL_PREFIX}english.js`],
 ]);
 
 async function getText(url) {
@@ -39,7 +43,7 @@ const manifest = JSON.parse(await getText(`${SPACE}/raw/main/manifest.json`));
 for (const asset of Object.values(manifest.assets)) {
   const local = GLUE.get(asset.url);
   if (local) {
-    const path = local.replace(/^\/tts-runtime\//, '');
+    const path = local.slice(LOCAL_PREFIX.length);
     const text = await getText(`${SPACE}/resolve/main${asset.url}`);
     await save(`public/tts-runtime/${path}`, text);
     asset.url = local;
