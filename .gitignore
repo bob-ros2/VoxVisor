@@ -1,0 +1,17 @@
+node_modules/
+dist/
+test-results/
+*.log
+.DS_Store
+public/ort/
+public/vision/wasm/
+public/vision/faceapi/
+public/vision/models/
+
+.env.local
+.env
+
+# Keep env templates tracked, ignore real env files
+!.env.template
+!*.env.template
+!.env.demo

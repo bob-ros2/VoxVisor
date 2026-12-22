@@ -1,0 +1,41 @@
+{
+  "name": "voxvisor",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "predev": "node scripts/prepare-ort.mjs && node scripts/prepare-vision-runtime.mjs",
+    "dev": "vite --host 127.0.0.1 --port 5173",
+    "prebuild": "node scripts/prepare-ort.mjs && node scripts/prepare-vision-runtime.mjs",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4173",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run test:unit && npm run test:hub",
+    "prepare:tts": "node scripts/prepare-tts-runtime.mjs",
+    "prepare:ort": "node scripts/prepare-ort.mjs",
+    "prepare:vision": "node scripts/prepare-vision-runtime.mjs",
+    "dev:demo": "vite --mode demo --host 127.0.0.1 --port 5173",
+    "build:demo": "tsc --noEmit && vite build --mode demo",
+    "preview:demo": "vite preview --mode demo --host 127.0.0.1 --port 4173",
+    "hub": "node hub/server.mjs",
+    "test:unit": "vitest run",
+    "test:hub": "node --test hub/server.test.mjs",
+    "lint": "biome lint .",
+    "lint:fix": "biome lint --write .",
+    "check": "npm run typecheck && npm run lint && npm run test",
+    "predev:demo": "node scripts/prepare-ort.mjs && node scripts/prepare-vision-runtime.mjs",
+    "prebuild:demo": "node scripts/prepare-ort.mjs && node scripts/prepare-vision-runtime.mjs"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
+    "@mediapipe/tasks-vision": "^1.5.0",
+    "@vladmandic/face-api": "^1.7.15"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.11",
+    "playwright-core": "^1.66.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}
