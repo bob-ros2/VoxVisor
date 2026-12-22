@@ -801,7 +801,7 @@ export function createTrainingView(app: App): View {
         useBtn.innerHTML = `${icon('mic')}<span>${activeHead === 'start' ? t('Use wake-word model in dictation') : t('Go to Dictation tab')}</span>`;
         useBtn.addEventListener('click', () => {
           if (activeHead === 'start') app.updateSettings({ wakeMode: 'model' });
-          location.hash = '#/diktat';
+          location.hash = '#/dictation';
         });
         modelBox.append(useBtn);
       } else {

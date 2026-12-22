@@ -260,7 +260,7 @@ export function createDictationView(app: App): View {
       speak.innerHTML = `${icon('speaker')}<span>${t('Read aloud')}</span>`;
       speak.addEventListener('click', () => {
         app.ttsDraft = record.text;
-        location.hash = '#/sprache';
+        location.hash = '#/speech';
       });
       item.append(copy, speak);
       historyList.append(item);
@@ -596,7 +596,7 @@ export function createDictationView(app: App): View {
     const text = state.phase === 'listening' ? state.interimText : state.finalText;
     if (!text) return;
     app.ttsDraft = text;
-    location.hash = '#/sprache';
+    location.hash = '#/speech';
   });
 
   languageSelect.value = app.settings.language;

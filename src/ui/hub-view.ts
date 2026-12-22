@@ -42,7 +42,7 @@ export function createHubView(app: App): View {
     </section>
 
     <div class="card-grid">
-      <a class="module-card" href="#/diktat">
+      <a class="module-card" href="#/dictation">
         <div class="card-top">
           <div class="card-icon">${icon('mic')}</div>
           <span class="badge" id="hub-dictation-badge">–</span>
@@ -52,7 +52,7 @@ export function createHubView(app: App): View {
         <div class="card-status"><span id="hub-dictation-status">–</span><span class="card-arrow">${t('Open →')}</span></div>
       </a>
 
-      <a class="module-card" href="#/sprache">
+      <a class="module-card" href="#/speech">
         <div class="card-top">
           <div class="card-icon">${icon('speaker')}</div>
           <span class="badge" id="hub-tts-badge">–</span>

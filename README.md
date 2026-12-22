@@ -76,7 +76,7 @@ The repo includes `.github/workflows/pages.yml`. On push to `main` (or manual ru
 2. Runs `npm run build:demo` with the Pages base path (`VITE_BASE_PATH`).
 3. Uploads `dist/` and deploys it to GitHub Pages.
 
-Enable **Settings → Pages → Build and deployment → GitHub Actions** in the repository once. Hash routing (`#/diktat`, `#/sprache`, …) works under project subpaths such as `https://<user>.github.io/<repo>/`.
+Enable **Settings → Pages → Build and deployment → GitHub Actions** in the repository once. Hash routing (`#/dictation`, `#/speech`, …) works under project subpaths such as `https://<user>.github.io/<repo>/`.
 
 ## Configuration
 

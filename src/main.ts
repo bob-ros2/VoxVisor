@@ -11,20 +11,21 @@ import { createTtsView } from './ui/tts-view';
 import { createVisionView } from './ui/vision-view';
 import { icon } from './ui/dom';
 import type { View } from './ui/view';
+import { resolveRoute, type RouteId } from './routes';
 
-const routes: Record<string, (app: App) => View> = {
+const routes: Record<RouteId, (app: App) => View> = {
   hub: createHubView,
-  diktat: createDictationView,
-  sprache: createTtsView,
+  dictation: createDictationView,
+  speech: createTtsView,
   training: createTrainingView,
   vision: createVisionView,
   agent: createAgentView,
 };
 
-const NAV: { route: string; labelKey: string; icon: string }[] = [
+const NAV: { route: RouteId; labelKey: string; icon: string }[] = [
   { route: 'hub', labelKey: 'Overview', icon: 'hub' },
-  { route: 'diktat', labelKey: 'Dictation', icon: 'mic' },
-  { route: 'sprache', labelKey: 'Speech', icon: 'speaker' },
+  { route: 'dictation', labelKey: 'Dictation', icon: 'mic' },
+  { route: 'speech', labelKey: 'Speech', icon: 'speaker' },
   { route: 'training', labelKey: 'Training', icon: 'training' },
   { route: 'vision', labelKey: 'Vision', icon: 'eye' },
   { route: 'agent', labelKey: 'Agent', icon: 'send' },
@@ -35,9 +36,12 @@ const appRoot = document.querySelector<HTMLDivElement>('#app')!;
 let activeView: View | null = null;
 let mainEl: HTMLElement;
 
-function currentRoute(): string {
-  const hash = location.hash.replace(/^#\/?/, '').split('?')[0];
-  return routes[hash] ? hash : 'hub';
+function currentRoute(): RouteId {
+  const resolved = resolveRoute(location.hash);
+  if (resolved.canonicalHash) {
+    history.replaceState(null, '', `${location.pathname}${location.search}${resolved.canonicalHash}`);
+  }
+  return resolved.route;
 }
 
 function renderShell(): void {
