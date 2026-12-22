@@ -32,6 +32,7 @@ import { VisionEngine } from './vision/engine';
 
 export interface Settings {
   sttModelId: string;
+  sttPrompt: string;
   language: SttLanguage;
   wakeMode: 'transcript' | 'model' | 'manual';
   startKeyword: string;
@@ -46,14 +47,15 @@ export interface Settings {
 }
 
 export const DEFAULT_SETTINGS: Settings = {
-  sttModelId: 'whisper-base',
+  sttModelId: 'whisper-small',
+  sttPrompt: '',
   language: 'de',
   wakeMode: 'transcript',
   startKeyword: 'Hello assistant',
   stopKeyword: 'Stop dictation',
   autoStopSilenceMs: 0,
-  ttsFamily: 'kale',
-  ttsVoice: 'fresh-de-f01',
+  ttsFamily: 'voca64',
+  ttsVoice: 'fresh-de-f00',
   ttsLanguage: 'de',
   ttsGender: 'all',
   ttsSpeed: 1,
@@ -197,6 +199,7 @@ export class App {
   private dictationSettings(): DictationSettings {
     return {
       language: this.settings.language,
+      prompt: this.settings.sttPrompt,
       wakeMode: this.settings.wakeMode,
       startKeyword: this.settings.startKeyword,
       stopKeyword: this.settings.stopKeyword,
@@ -667,7 +670,7 @@ export class App {
     const ok = await this.ensureSttModel();
     if (!ok) throw new Error(this.sttError || t('STT model could not be loaded.'));
     const spec = this.currentSttSpec();
-    const text = await this.stt.transcribe(audio, language ?? this.settings.language);
+    const text = await this.stt.transcribe(audio, language ?? this.settings.language, this.settings.sttPrompt);
     return { text, model: spec.id };
   }
 

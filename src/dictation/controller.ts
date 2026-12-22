@@ -13,6 +13,8 @@ export type StartTrigger = 'manual' | 'wake' | 'transcript';
 
 export interface DictationSettings {
   language: SttLanguage;
+  /** Optional Whisper context prompt (names, technical terms). */
+  prompt: string;
   wakeMode: WakeMode;
   startKeyword: string;
   stopKeyword: string;
@@ -363,8 +365,8 @@ export class DictationController {
     return cleanTranscript(result);
   }
 
-  private transcribeSafe(buffer: Float32Array): Promise<string> {
-    return this.stt.transcribe(buffer, this.settings.language);
+  private transcribeSafe(buffer: Float32Array, usePrompt = true): Promise<string> {
+    return this.stt.transcribe(buffer, this.settings.language, usePrompt ? this.settings.prompt : '');
   }
 
   private maybeSchedulePartial(): void {
@@ -453,7 +455,9 @@ export class DictationController {
     this.state.sttBusy = true;
     this.emit();
     try {
-      const text = cleanTranscript(await this.transcribeSafe(audio));
+      // Do not bias the idle wake-phrase recognizer with the dictation prompt:
+      // prompt names could otherwise make silence look like the start word.
+      const text = cleanTranscript(await this.transcribeSafe(audio, false));
       if (this.phase !== 'idle' || this.finalizing) return;
       this.state.lastHeard = text;
       const match = startsWithKeyword(text, start);

@@ -506,4 +506,17 @@ export const DE_EXTRA: Record<string, string> = {
   ' Note: {pos} positive / {neg} negative / {bg} background – recommended are 5–10 positive, 5–10 negative and 2–3 background recordings.':
     ' Hinweis: {pos} positiv / {neg} negativ / {bg} Hintergrund – empfohlen sind 5–10 positiv, 5–10 negativ und 2–3 Hintergrundaufnahmen.',
   '{count} background': '{count} Hintergrund',
+
+  // ---------- STT models / prompt ----------
+  'Recommended: clearly better German/English accuracy. ~249 MB on WASM q8, ~299 MB on WebGPU q4; the browser picks WebGPU when available.':
+    'Empfohlen: deutlich bessere deutsche/englische Erkennung. ~249 MB mit WASM q8, ~299 MB mit WebGPU q4; der Browser wählt WebGPU, wenn verfügbar.',
+  'Fast fallback (~77 MB WASM, ~142 MB WebGPU); weaker German accuracy than Whisper Small.':
+    'Schneller Fallback (~77 MB WASM, ~142 MB WebGPU); schwächere deutsche Erkennung als Whisper Small.',
+  'Smallest and fastest Whisper; weakest German quality.':
+    'Kleinstes und schnellstes Whisper; schwächste deutsche Qualität.',
+  'Context prompt (optional)': 'Kontext-Prompt (optional)',
+  'e.g. VoxVisor, Otto, local speech assistant': 'z. B. VoxVisor, Otto, lokaler Sprachassistent',
+  'Whisper only: names and technical terms help recognition. The prompt is not spoken.':
+    'Nur Whisper: Namen und Fachbegriffe helfen der Erkennung. Der Prompt wird nicht gesprochen.',
 };
+

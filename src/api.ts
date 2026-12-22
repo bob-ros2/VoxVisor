@@ -41,7 +41,7 @@ export interface VoxVisorApi {
     load(modelId: string): Promise<boolean>;
     transcribeFile(file: Blob, language?: SttLanguage, modelId?: string): Promise<{ text: string; model: string }>;
     transcribeSamples(audio: Float32Array, language?: SttLanguage, modelId?: string): Promise<{ text: string; model: string }>;
-    state(): { loadedModel: string | null; loading: boolean; loadingModel: string | null; error: string; progress: SttProgress | null };
+    state(): { loadedModel: string | null; device: 'webgpu' | 'wasm' | null; loading: boolean; loadingModel: string | null; error: string; progress: SttProgress | null };
   };
   wake: {
     train(head: WakeHead, keyword: string, clips: WakeClipInput[]): Promise<WakeModelData>;
@@ -111,6 +111,7 @@ export function installGlobalApi(app: App): void {
       transcribeSamples: (audio, language, modelId) => app.transcribeSamples(audio, language, modelId),
       state: () => ({
         loadedModel: app.stt.loadedModel?.id ?? null,
+        device: app.stt.device,
         loading: app.sttLoading,
         loadingModel: app.sttLoadingModelId,
         error: app.sttError,

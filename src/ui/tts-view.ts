@@ -4,7 +4,7 @@ import { TTS_MODEL_LABELS } from '../tts/tts-client';
 import { formatBytes, icon } from './dom';
 import type { View } from './view';
 
-const MODEL_ORDER = ['kale', 'kale-fresh-en', 'voca64'];
+const MODEL_ORDER = ['voca64', 'kale', 'kale-fresh-en'];
 const MAX_TEXT = 500;
 
 export function createTtsView(app: App): View {

@@ -17,6 +17,7 @@ interface SttCallbacks {
 export class SttClient {
   onProgress: ((progress: SttProgress) => void) | null = null;
   loadedModel: SttModelSpec | null = null;
+  device: 'webgpu' | 'wasm' | null = null;
   private worker: Worker | null = null;
   private readyId: string | null = null;
   private sequence = 1;
@@ -47,6 +48,8 @@ export class SttClient {
       } else if (type === 'loaded') {
         const requestId = Number(message.requestId);
         this.readyId = String(message.model);
+        const device = String(message.device ?? '');
+        this.device = device === 'webgpu' || device === 'wasm' ? device : null;
         const waiter = this.loadingWaiter.get(requestId);
         if (waiter) {
           this.loadingWaiter.delete(requestId);
@@ -121,7 +124,7 @@ export class SttClient {
     }
   }
 
-  async transcribe(audio: Float32Array, language?: SttLanguage): Promise<string> {
+  async transcribe(audio: Float32Array, language?: SttLanguage, prompt?: string): Promise<string> {
     if (!this.worker || this.readyId !== this.loadedModel?.id) {
       throw new Error(t('STT model is not loaded.'));
     }
@@ -129,7 +132,7 @@ export class SttClient {
     const { promise, resolve, reject } = Promise.withResolvers<string>();
     this.pending.set(id, { resolve, reject });
     const copy = audio.slice();
-    this.worker.postMessage({ type: 'transcribe', id, audio: copy, language }, [copy.buffer]);
+    this.worker.postMessage({ type: 'transcribe', id, audio: copy, language, prompt }, [copy.buffer]);
     return promise;
   }
 
@@ -138,6 +141,7 @@ export class SttClient {
     this.worker = null;
     this.readyId = null;
     this.loadedModel = null;
+    this.device = null;
     const error = new Error(t('STT client was shut down.'));
     for (const entry of this.pending.values()) entry.reject(error);
     this.pending.clear();

@@ -17,7 +17,7 @@ VoxVisor is a browser-first speech hub. **Speech-to-text, text-to-speech, wake-w
 | Area | Models |
 | --- | --- |
 | TTS | **Fraunhofer IEM Designed Voices TTS** — Kale Nano DE/EN, Voca64 (Apache-2.0) |
-| STT | Whisper Base/Tiny, Moonshine Tiny ONNX via `@huggingface/transformers` |
+| STT | Whisper Small/Base/Tiny, Moonshine Tiny via `@huggingface/transformers` (WebGPU with WASM fallback; optional context prompt) |
 | Vision | MediaPipe Tasks Vision (`EfficientDet-Lite0`, Gesture Recognizer), `@vladmandic/face-api` |
 
 Models are downloaded from their upstream hosts and cached in the browser; inference runs on the user's hardware. TTS attribution and license texts are under `public/tts/attribution/`.

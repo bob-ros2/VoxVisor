@@ -47,6 +47,11 @@ export function createDictationView(app: App): View {
           <select id="model-select"></select>
           <span class="hint" id="model-hint"></span>
         </div>
+        <div class="field span-all">
+          <label for="stt-prompt">${t('Context prompt (optional)')}</label>
+          <input id="stt-prompt" type="text" maxlength="400" autocomplete="off" placeholder="${t('e.g. VoxVisor, Otto, local speech assistant')}" />
+          <span class="hint">${t('Whisper only: names and technical terms help recognition. The prompt is not spoken.')}</span>
+        </div>
         <div class="field">
           <label for="wake-mode-select">${t('Start detection')}</label>
           <select id="wake-mode-select">
@@ -137,6 +142,7 @@ export function createDictationView(app: App): View {
   const languageSelect = $<HTMLSelectElement>('#language-select');
   const modelSelect = $<HTMLSelectElement>('#model-select');
   const modelHint = $<HTMLSpanElement>('#model-hint');
+  const promptInput = $<HTMLInputElement>('#stt-prompt');
   const wakeModeSelect = $<HTMLSelectElement>('#wake-mode-select');
   const startKeyword = $<HTMLInputElement>('#start-keyword');
   const stopKeyword = $<HTMLInputElement>('#stop-keyword');
@@ -178,7 +184,8 @@ export function createDictationView(app: App): View {
       .join('');
     modelSelect.value = app.settings.sttModelId;
     const current = compatible.find((m) => m.id === app.settings.sttModelId);
-    modelHint.textContent = current?.note ?? '';
+    const backend = app.stt.device ? ` · ${app.stt.device === 'webgpu' ? 'WebGPU' : 'WASM'}` : '';
+    modelHint.textContent = `${current?.note ?? ''}${backend}`;
   };
 
   const renderHistory = () => {
@@ -267,10 +274,16 @@ export function createDictationView(app: App): View {
     // ----- Form values -----
     if (document.activeElement !== languageSelect) languageSelect.value = settings.language;
     if (document.activeElement !== modelSelect) modelSelect.value = settings.sttModelId;
+    if (document.activeElement !== promptInput) promptInput.value = settings.sttPrompt;
     if (document.activeElement !== wakeModeSelect) wakeModeSelect.value = settings.wakeMode;
     if (document.activeElement !== autoStopSelect) autoStopSelect.value = String(settings.autoStopSilenceMs);
     if (document.activeElement !== startKeyword) startKeyword.value = settings.startKeyword;
     if (document.activeElement !== stopKeyword) stopKeyword.value = settings.stopKeyword;
+
+    const currentModel = app.sttModelsForLanguage(settings.language).find((m) => m.id === settings.sttModelId);
+    const backend = app.stt.device ? ` · ${app.stt.device === 'webgpu' ? 'WebGPU' : 'WASM'}` : '';
+    const modelHintText = `${currentModel?.note ?? ''}${backend}`;
+    if (modelHint.textContent !== modelHintText) modelHint.textContent = modelHintText;
 
     // ----- Mic panel -----
     micToggle.classList.toggle('live', state.listeningEnabled);
@@ -486,6 +499,10 @@ export function createDictationView(app: App): View {
     app.updateSettings({ sttModelId: modelSelect.value });
   });
 
+  promptInput.addEventListener('input', () => {
+    app.updateSettings({ sttPrompt: promptInput.value.slice(0, 400) });
+  });
+
   wakeModeSelect.addEventListener('change', () => {
     app.updateSettings({ wakeMode: wakeModeSelect.value as WakeMode });
   });
@@ -588,6 +605,7 @@ export function createDictationView(app: App): View {
   autoStopSelect.value = String(app.settings.autoStopSilenceMs);
   startKeyword.value = app.settings.startKeyword;
   stopKeyword.value = app.settings.stopKeyword;
+  promptInput.value = app.settings.sttPrompt;
 
   const unsubscribe = app.subscribe(sync);
   if (app.settings.forward.transport === 'voicehub') void app.refreshVoiceHubStatus();
